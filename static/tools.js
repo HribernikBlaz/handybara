@@ -338,7 +338,7 @@ fileTool({
     return { blob: zip(files), name: `${stem(f)}_split.zip` };
   }
 });
-fileTool({ id: 'pdf-compress', group: 'PDF', icon: 'shrink', name: 'Compress PDF', desc: 'Shrink a PDF with Ghostscript.', accept: '.pdf', endpoint: '/api/pdf-compress', fields: [{ name: 'level', label: 'Quality', options: [['screen', 'Smallest'], ['ebook', 'Balanced'], ['printer', 'High quality']], value: 'ebook' }], action: 'Compress PDF' });
+fileTool({ id: 'pdf-compress', group: 'PDF', icon: 'shrink', name: 'Compress PDF', desc: 'Shrink a PDF by lowering the resolution of its images.', accept: '.pdf', endpoint: '/api/pdf-compress', fields: [{ name: 'level', label: 'Quality', options: [['screen', 'Smallest'], ['ebook', 'Balanced'], ['printer', 'High quality']], value: 'ebook' }], action: 'Compress PDF' });
 
 // ================= Images & Color =================
 tool({
@@ -684,7 +684,7 @@ tool({
   id: 'yt', group: 'Media', icon: 'youtube', server: true, name: 'YouTube downloader', desc: 'Download a video as MP4 or audio as MP3, in the quality you pick.',
   render(el) {
     el.innerHTML = `<div class="card stack">
-        ${note('Only download what you have the right to. If it stops working, update yt-dlp: <code>pip install -U -r requirements.txt</code>')}
+        ${note('Only download what you have the right to. If it stops working, delete the <code>.venv</code> folder and start the app again to update it.')}
         <div class="field"><label class="lbl" for="url">Video URL</label><div class="inline"><input id="url" type="text" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false"><button class="btn primary" id="info">Fetch info</button></div></div>
         <div class="status" role="status" hidden></div></div>
       <div class="card stack" id="opts" hidden><div class="ttl"><span class="tile big" style="--h:${GROUPS.Media}">${icon('youtube')}</span><strong id="ttl"></strong></div>

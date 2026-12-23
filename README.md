@@ -4,37 +4,21 @@
 
 Your files stay on your device. Only Translator, DOI lookup, HTTP requests and the YouTube downloader contact other services.
 
-## Run locally
+## Start
 
-```
-git clone https://github.com/HribernikBlaz/handybara.git
-cd handybara
-```
+1. Get the code: **Code → Download ZIP** on GitHub and unzip it, or `git clone https://github.com/HribernikBlaz/handybara.git`
+2. Start it:
+   - **Windows:** double-click `start.bat`
+   - **Mac:** double-click `start.command`
+   - **Linux:** run `./start.sh` in a terminal, or right-click `start.sh` → **Run as a Program**
 
-**Linux**
-```
-sudo apt install python3-venv libreoffice-writer ghostscript
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python app.py
-```
+The app opens in your browser at http://127.0.0.1:8000. Close the window to stop it.
 
-**Windows**: install Python, [LibreOffice](https://www.libreoffice.org) and [Ghostscript](https://ghostscript.com), then
-```
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python app.py
-```
+The first start downloads Python and all packages (several hundred MB), so it takes a few minutes. It also offers to install LibreOffice, which only Word → PDF needs. If Windows or Mac warns about a downloaded file: on Windows choose **More info → Run anyway**, on Mac allow it in **System Settings → Privacy & Security**.
 
-| Tool | Needs |
-|---|---|
-| Word → PDF | LibreOffice |
-| PDF → Word, Word → Markdown | Python packages only |
-| Compress PDF | Ghostscript |
-| Background remover | `pip install "rembg[cpu]"` (optional, ~170 MB model on first use) |
-| Audio/video convert, YouTube | nothing extra (ffmpeg and the Deno runtime come with the Python packages) |
+The background remover is optional: open a terminal in this folder and run `.bin/uv pip install "rembg[cpu]"` (Windows: `.bin\uv`; just `uv` if you already had it), plus a ~170 MB model on first use.
 
-The server listens on `127.0.0.1:8000` only and rejects cross-site requests. YouTube breaks when YouTube changes: `pip install -U -r requirements.txt`. Do not host this server publicly.
+The server listens on `127.0.0.1:8000` only and rejects cross-site requests. If YouTube stops working, delete the `.venv` folder and start again to get the newest version. Do not host this server publicly.
 
 ## Adding a tool
 

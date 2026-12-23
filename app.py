@@ -1,6 +1,6 @@
-"""Handybara local backend: only the tools a browser cannot do (LibreOffice, Ghostscript, ffmpeg, yt-dlp, rembg).
+"""Handybara local backend: only the tools a browser cannot do (LibreOffice, PyMuPDF, ffmpeg, yt-dlp, rembg).
 Everything else runs in the browser from static/, so static/ alone can be hosted publicly."""
-import os, re, shutil, subprocess, tempfile, threading, urllib.parse, webbrowser
+import os, re, shutil, subprocess, sys, tempfile, threading, urllib.parse, urllib.request, webbrowser
 from pathlib import Path
 
 import uvicorn
@@ -42,7 +42,7 @@ def workdir():
 
 
 def save(d, f: UploadFile) -> tuple[Path, str]:
-    """Returns (path, original name without extension). The path is always in.<ext>: Ghostscript expands % and pandoc expands [ ] in names."""
+    """Returns (path, original name without extension). The path is always in.<ext>: pandoc expands [ ] in names, for example."""
     name = Path(f.filename or "file")
     p = d / ("in" + (name.suffix.lower() if re.fullmatch(r"\.\w+", name.suffix) else ""))
     p.write_bytes(f.file.read())
@@ -68,7 +68,7 @@ def which_any(*names):
 
 def soffice(src: Path, d: Path) -> Path:
     exe = which_any("soffice", "libreoffice") or next(
-        (p for p in (r"C:\Program Files\LibreOffice\program\soffice.exe",) if os.path.exists(p)), None)
+        (p for p in (r"C:\Program Files\LibreOffice\program\soffice.exe", "/Applications/LibreOffice.app/Contents/MacOS/soffice") if os.path.exists(p)), None)
     if not exe:
         fail("LibreOffice is not installed (needed for Word -> PDF)", 501)
     # own profile per request: LibreOffice allows only one process per profile
@@ -83,14 +83,26 @@ def ping():
 
 
 # ---------- Documents / PDF ----------
+PDF_LEVELS = {"screen": (72, 60), "ebook": (150, 75), "printer": (300, 85)}  # image dpi, JPEG quality
+
+
 @app.post("/api/pdf-compress")
 def pdf_compress(file: UploadFile = File(...), level: str = Form("ebook"), d: Path = Depends(workdir)):
-    if level not in ("screen", "ebook", "printer"):
+    import pymupdf
+    if level not in PDF_LEVELS:
         fail("Bad level")
     src, stem = save(d, file)
     out = d / "out.pdf"
-    run([which_any("gs", "gswin64c", "gswin32c") or "gs", "-sDEVICE=pdfwrite", f"-dPDFSETTINGS=/{level}",
-         "-dNOPAUSE", "-dBATCH", "-dQUIET", f"-sOutputFile={out}", str(src)], "Ghostscript")
+    dpi, quality = PDF_LEVELS[level]
+    try:
+        doc = pymupdf.open(src)
+    except pymupdf.FileDataError:
+        fail("This is not a readable PDF")
+    with doc:
+        if doc.needs_pass:
+            fail("Password-protected PDFs are not supported")
+        doc.rewrite_images(dpi_threshold=dpi * 3 // 2, dpi_target=dpi, quality=quality)
+        doc.save(out, garbage=4, deflate=True, use_objstms=1)
     return reply(d, out, f"{stem}_small.pdf")
 
 
@@ -127,7 +139,7 @@ def image_bg_remove(file: UploadFile = File(...), d: Path = Depends(workdir)):
     try:
         from rembg import remove
     except ImportError:
-        fail("Background remover not installed: pip install 'rembg[cpu]'", 501)
+        fail("The background remover is optional and not installed. See the README.", 501)
     src, stem = save(d, file)
     out = d / "out.png"
     out.write_bytes(remove(src.read_bytes()))
@@ -198,13 +210,26 @@ def yt_download(url: str = Form(""), kind: str = Form("mp4"), height: int = Form
         with YoutubeDL(opts) as y:
             y.download([url])
     except Exception as e:
-        fail(f"Download failed (try: pip install -U -r requirements.txt): {e}", 502)
+        fail(f"Download failed (if this keeps happening, delete the .venv folder and start again to update): {e}", 502)
     out = next((p for p in d.iterdir() if p.suffix == f".{kind}"), None) or fail("No output file", 500)
     return reply(d, out)
 
 
 app.mount("/", StaticFiles(directory=HERE / "static", html=True))
 
+URL = "http://127.0.0.1:8000"
+
+
+def already_running():
+    try:
+        return urllib.request.urlopen(URL + "/api/ping", timeout=1).read() == b'{"ok":true}'
+    except Exception:
+        return False
+
+
 if __name__ == "__main__":
-    threading.Timer(1.5, webbrowser.open, ["http://127.0.0.1:8000"]).start()  # after uvicorn is listening
+    if already_running():  # started twice: just show it
+        webbrowser.open(URL)
+        sys.exit()
+    threading.Timer(1.5, webbrowser.open, [URL]).start()  # after uvicorn is listening
     uvicorn.run(app, host="127.0.0.1", port=8000)  # localhost only: this app can run commands and download files
