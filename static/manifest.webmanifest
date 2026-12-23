@@ -1,0 +1,14 @@
+{
+  "name": "Handybara: developer, testing and study tools",
+  "short_name": "Handybara",
+  "description": "Free browser tools for coders, testers and students. Your files stay on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d19",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

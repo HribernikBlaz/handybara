@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+pdf2docx
+pypandoc_binary
+imageio-ffmpeg
+yt-dlp[default,deno]
+# optional (background remover, ~170MB model downloaded on first use):
+# rembg[cpu]

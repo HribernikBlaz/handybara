@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="Free browser tools for coders, testers and students: JWT, JSON, cron, fake data, flashcards, PDF tools and more. Your files stay on your device.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Handybara</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M10 16h12M16 10v12' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  // Set the theme before first paint to avoid a flash.
+  try {
+    var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = t;
+  } catch (e) { }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="skip" id="skip" type="button">Skip to content</button>
+<div class="app">
+  <aside id="side" aria-label="Tools">
+    <a class="brand" href="#home"><span class="logo" data-icon="zap"></span><span>Handybara</span></a>
+    <button class="pal-btn" data-open-pal aria-label="Search tools"><span data-icon="search"></span><span>Search tools…</span><kbd id="kbd">Ctrl K</kbd></button>
+    <nav id="menu" aria-label="Tool list"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="col">
+    <header class="top">
+      <button class="icon-btn" id="burger" aria-label="Open menu" data-icon="menu"></button>
+      <span class="crumb" id="crumb"></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<dialog id="pal" aria-label="Search tools">
+  <div class="pal-box">
+    <div class="pal-in"><span data-icon="search"></span>
+      <input id="pq" type="text" placeholder="Search tools…" role="combobox" aria-expanded="true" aria-controls="pl" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd></div>
+    <ul id="pl" role="listbox" aria-label="Results"></ul>
+  </div>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="lib.js"></script>
+<script src="tools.js"></script>
+<script src="dev.js"></script>
+<script src="testing.js"></script>
+<script src="study.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
